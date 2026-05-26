@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title> CNA_ALA_2 — Developed by ZEAL-PUROHIT</title>
+<style>
+/* ====== Fonts & reset ====== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial; background:#071229;color:#ffdff0;}
+
+/* ====== RAINBOW INTRO FULLSCREEN ====== */
+#intro {
+  position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:9999;
+  background:linear-gradient(180deg,#001224,#001230);
+  overflow:hidden;
+}
+.rainbow-strip {
+  position:absolute;left:-50%;right:-50%;top:0;height:100%;
+  background:linear-gradient(90deg,
+    #ff0000 0%,
+    #ff7f00 14%,
+    #ffff00 28%,
+    #00ff00 42%,
+    #0000ff 56%,
+    #4b0082 70%,
+    #8b00ff 84%,
+    #ff0000 100%);
+  transform:skewX(-20deg);
+  animation:slide 3.4s linear forwards;
+  opacity:0.95;
+  filter:blur(18px) saturate(1.2);
+}
+@keyframes slide {
+  0%{left:-120%}
+  100%{left:120%}
+}
+.intro-content {
+  position:relative; z-index:2; text-align:center;
+  color:#ffdff0;
+}
+.intro-title{font-size:2rem;font-weight:800;letter-spacing:2px;margin-bottom:8px}
+.intro-sub{color:#ffdff0;opacity:0.9;font-size:1rem}
+
+/* small sparkle animation */
+.sparkle { position:absolute; width:8px; height:8px; border-radius:50%; background:#fff; opacity:0.06; box-shadow:0 0 20px rgba(255,255,255,0.6); animation:fadeInOut 2s infinite ease-in-out;}
+@keyframes fadeInOut {0%{opacity:0.02}50%{opacity:0.9}100%{opacity:0.02}}
+
+/* intro will hide after animation */
+.hidden{display:none;}
+
+/* ====== APP LAYOUT ====== */
+#app{opacity:0;transition:opacity 0.6s ease 0.2s; padding:16px; max-width:1200px; margin:18px auto; display:grid; grid-template-columns:380px 1fr; gap:18px;}
+.header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:1.6rem;color:#9ad1ff;font-weight:800}
+.tagline{color:#ffdff0;opacity:0.95}
+
+/* left panel */
+.panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:10px; padding:12px;border:1px solid rgba(255,255,255,0.04); box-shadow:0 8px 30px rgba(0,0,0,0.35)}
+.canvas-holder{height:64vh; max-height:760px; min-height:380px; border-radius:8px; overflow:hidden; background:linear-gradient(180deg,#051029,#021123); position:relative; display:flex; align-items:center; justify-content:center}
+#networkCanvas{width:100%;height:100%; display:block}
+
+/* legend */
+.legend{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.legend .item{display:flex;align-items:center;gap:8px;color:#ffdff0;font-size:0.9rem}
+.legend .dot{width:12px;height:12px;border-radius:50%}
+
+/* right column controls */
+.controls{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); border:1px solid rgba(255,255,255,0.03)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.select,input[type="range"]{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:#ffdff0}
+.btn-primary{background:#ff89c9;color:#041122;border:none;padding:10px;border-radius:8px;font-weight:800}
+.btn-secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#ffdff0;padding:9px;border-radius:8px}
+
+/* terminal */
+.terminal{background:#020617;border-radius:8px;padding:12px;font-family:monospace;font-size:0.86rem;color:#cfe6ff;max-height:320px;overflow:auto;border:1px solid rgba(255,255,255,0.03)}
+.term-line{margin-bottom:8px}
+.term-time{color:#9ad1ff;margin-right:8px}
+
+/* summary */
+.summary{margin-top:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+.summary .stat{display:flex;justify-content:space-between;padding:6px 0;color:#ffdff0;font-weight:700}
+
+/* device modal */
+#deviceModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:999}
+.modal-box{background:linear-gradient(180deg,#021428,#061c33);padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);color:#ffdff0;max-width:520px;width:92%}
+
+/* responsive */
+@media (max-width:980px){#app{grid-template-columns:1fr; padding:10px} .canvas-holder{height:54vh} }
+@media (max-width:600px){ .canvas-holder{height:46vh} .brand{font-size:1.25rem} }
+</style>
+</head>
+<body>
+
+<!-- RAINBOW INTRO -->
+<div id="intro" role="dialog" aria-live="polite" aria-label="Intro animation">
+  <div class="rainbow-strip" aria-hidden="true"></div>
+  <div class="intro-content">
+    <div class="intro-title">Initializing Simulator </div>
+    <div class="intro-sub">Developed by ZEAL-PUROHIT —</div>
+    <div style="margin-top:18px;color:#ffdff0;opacity:0.9">Preparing secure simulation environment...</div>
+    <div style="margin-top:18px">
+      <button id="bhaamBtn" class="btn-primary" style="font-weight:900;padding:10px 18px">Play Intro</button>
+    </div>
+  </div>
+  <!-- some random sparkles -->
+  <div class="sparkle" style="left:18%;top:20%;animation-delay:.2s"></div>
+  <div class="sparkle" style="left:72%;top:30%;animation-delay:.6s"></div>
+  <div class="sparkle" style="left:40%;top:72%;animation-delay:1.1s"></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" aria-hidden="true">
+  <div class="header">
+    <div>
+      <div class="brand">🛡️ Threat Shield</div>
+      <div class="tagline">Navy & Pink — Network Malware Simulator (Educational)</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="color:#c6dfff;font-size:0.95rem">Mode: Demo — Visualization only</div>
+    </div>
+  </div>
+
+  <!-- LEFT: Network -->
+  <div class="panel" id="canvasPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-weight:800;color:#c6dfff">Network Visualization</div>
+      <div style="font-size:0.9rem;color:#e7d5e7">Click device to open details</div>
+    </div>
+    <div class="canvas-holder" role="img" aria-label="Network canvas">
+      <canvas id="networkCanvas"></canvas>
+    </div>
+    <div class="legend" aria-hidden="false">
+      <div class="item"><div class="dot" style="background:linear-gradient(90deg,#10b981,#34d399)"></div>Safe</div>
+      <div class="item"><div class="dot" style="background:linear-gradient(90deg,#fb923c,#ffb27a)"></div>Suspected</div>
+      <div class="item"><div class="dot" style="background:linear-gradient(90deg,#ff89c9,#ff5aa3)"></div>Infected</div>
+      <div class="item"><div class="dot" style="background:linear-gradient(90deg,#9ad1ff,#61b6ff)"></div>Seed</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Controls & logs -->
+  <div id="controlsCol">
+    <div class="controls" role="region" aria-label="Simulation controls">
+      <div class="row" style="align-items:center">
+        <label for="threatSelect" style="width:110px;color:#dfeaff;font-weight:700">Threat Type</label>
+        <select id="threatSelect" class="select">
+          <option value="worm">Worm — fast spread</option>
+          <option value="trojan">Trojan — stealthy activation</option>
+          <option value="virus">Virus — spreads via sharing</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label style="width:110px;color:#dfeaff;font-weight:700">Network Size</label>
+        <input id="sizeRange" type="range" min="6" max="32" value="14" />
+        <div style="width:38px;text-align:right;font-weight:800;color:#ffdff0" id="sizeVal">14</div>
+      </div>
+
+      <div class="row">
+        <label style="width:110px;color:#dfeaff;font-weight:700">Speed</label>
+        <input id="speedRange" type="range" min="1" max="10" value="6" />
+        <div style="width:38px;text-align:right;font-weight:800;color:#ffdff0" id="speedVal">6</div>
+      </div>
+
+      <div class="row" style="gap:8px;margin-top:6px">
+        <button class="btn-primary" id="startBtn">Start</button>
+        <button class="btn-secondary" id="pauseBtn" disabled>Pause</button>
+        <button class="btn-secondary" id="resumeBtn" disabled>Resume</button>
+      </div>
+
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn-secondary" id="seedBtn">Seed Random Device</button>
+        <button class="btn-secondary" id="resetBtn">Reset Network</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn-primary" id="exportLog">Export Log</button>
+        <button class="btn-secondary" id="downloadPNG">Download Snapshot</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="font-size:0.9rem;color:#dfeaff;margin-bottom:6px">Volume</div>
+        <input type="range" id="volRange" min="0" max="1" step="0.01" value="0.6"/>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="summary" role="status" aria-live="polite">
+      <div style="font-weight:800;color:#c6dfff;margin-bottom:8px">Run Summary</div>
+      <div class="stat"><span>Total Devices</span><strong id="totalDevices">0</strong></div>
+      <div class="stat"><span>Infected</span><strong id="infectedCount">0</strong></div>
+      <div class="stat"><span>Suspected</span><strong id="susCount">0</strong></div>
+      <div class="stat"><span>Elapsed</span><strong id="elapsed">0s</strong></div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div style="font-weight:800;color:#c6dfff;margin-bottom:6px">Live Log</div>
+    <div class="terminal" id="terminal" role="log" aria-live="polite"></div>
+  </div>
+
+  <div style="grid-column:1/-1;text-align:center;margin-top:10px;color:#dfeaff">Developed byZEAL-PUROHIT © 2025 — Educational Simulator</div>
+</div>
+
+<!-- Device modal -->
+<div id="deviceModal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:800;color:#c6dfff" id="modalTitle">Device</div>
+      <button onclick="closeDeviceModal()" style="background:#ff89c9;border:none;color:#041122;padding:8px 10px;border-radius:8px">Close</button>
+    </div>
+    <div id="modalBody" style="font-family:monospace;white-space:pre-wrap;color:#e6f0ff"></div>
+  </div>
+</div>
+
+<script>
+/* ============================
+   Threat Shield — Navy & Pink
+   — Single-file educational simulation
+   — Rainbow intro (full-screen) followed by app
+   ============================ */
+
+/* ---------- Handle intro timing ---------- */
+const intro = document.getElementById('intro');
+const app = document.getElementById('app');
+// after the rainbow animation finishes (3.4s), hide intro and reveal app
+setTimeout(()=> {
+  intro.style.display = 'none';
+  app.style.opacity = '1';
+  app.removeAttribute('aria-hidden');
+  // small init
+  init();
+}, 3600);
+
+// Attempt to autoplay the bhaam intro after a short delay. If blocked by browser, keep the button visible as fallback.
+setTimeout(async ()=>{
+  try{
+    if(audioCtx.state === 'suspended') await audioCtx.resume();
+    playBhaam();
+    // hide the button immediately if playback succeeds
+    const b = document.getElementById('bhaamBtn'); if(b) b.style.display = 'none';
+  }catch(e){
+    // autoplay blocked — show prominent button
+    const b = document.getElementById('bhaamBtn'); if(b){ b.style.display = 'inline-block'; b.style.boxShadow = '0 6px 20px rgba(255,100,150,0.25)'; }
+  }
+}, 1200);
+
+/* ---------- Canvas setup ---------- */
+const canvas = document.getElementById('networkCanvas');
+let ctx = null;
+if(canvas) ctx = canvas.getContext && canvas.getContext('2d');
+function resizeCanvas(){
+  if(!canvas || !ctx) return;
+  const ratio = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.floor(canvas.clientWidth * ratio));
+  const h = Math.max(1, Math.floor(canvas.clientHeight * ratio));
+  canvas.width = w; canvas.height = h;
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  renderNetwork();
+}
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', resizeCanvas);
+setTimeout(resizeCanvas, 20);
+
+/* ---------- State ---------- */
+let nodes = [];     // nodes: {id, deviceType, x,y, state:'safe'|'sus'|'infected', ip, scanning, peers}
+let links = [];
+let logLines = [];
+let running = false, paused = false;
+let startTime = 0, elapsed = 0, tickHandle = null;
+let trojanDormancy = new Map();
+
+/* ---------- UI refs ---------- */
+const threatSelect = document.getElementById('threatSelect');
+const sizeRange = document.getElementById('sizeRange');
+const sizeVal = document.getElementById('sizeVal');
+const speedRange = document.getElementById('speedRange');
+const speedVal = document.getElementById('speedVal');
+const startBtn = document.getElementById('startBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const resumeBtn = document.getElementById('resumeBtn');
+const seedBtn = document.getElementById('seedBtn');
+const resetBtn = document.getElementById('resetBtn');
+const terminal = document.getElementById('terminal');
+const totalDevicesEl = document.getElementById('totalDevices');
+const infectedCountEl = document.getElementById('infectedCount');
+const susCountEl = document.getElementById('susCount');
+const elapsedEl = document.getElementById('elapsed');
+const exportLogBtn = document.getElementById('exportLog');
+const downloadPNGBtn = document.getElementById('downloadPNG');
+const volRange = document.getElementById('volRange');
+sizeVal.textContent = sizeRange.value;
+speedVal.textContent = speedRange.value;
+
+/* ---------- WebAudio: scan blips + end high bip ---------- */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const audioCtx = new AudioCtx();
+const master = audioCtx.createGain(); master.gain.value = 0.6; master.connect(audioCtx.destination);
+volRange.addEventListener('input', ()=> master.gain.value = parseFloat(volRange.value));
+
+function playBeep(freq=800, dur=0.06, type='sine', vol=0.04){
+  try{
+    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(master);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function playScanBlip(){
+  playBeep(520 + Math.random()*220, 0.04, 'sine', 0.03);
+}
+function playDramaticHighBip(){
+  // very high pitch dramatic bip (multiple short chirps)
+  playBeep(2200, 0.04, 'sine', 0.05);
+  setTimeout(()=> playBeep(2600, 0.05, 'sine', 0.06), 80);
+  setTimeout(()=> playBeep(3200, 0.08, 'sine', 0.08), 170);
+}
+
+/* ---------- Bhaaaam intro: deep impactful bass + rumble ---------- */
+function playBhaam(){
+  if(!audioCtx) return;
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  // heavy low-frequency thump
+  const o1 = audioCtx.createOscillator(); const g1 = audioCtx.createGain();
+  o1.type = 'sine'; o1.frequency.value = 60; g1.gain.value = 0.35; o1.connect(g1); g1.connect(master);
+  // short attack
+  g1.gain.setValueAtTime(0.001, audioCtx.currentTime);
+  g1.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + 0.02);
+  o1.start();
+  g1.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+  o1.stop(audioCtx.currentTime + 1.25);
+
+  // rumble: filtered noise
+  const bufferSize = 2 * audioCtx.sampleRate;
+  const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = noiseBuffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * Math.exp(-i/bufferSize*3);
+  const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuffer;
+  const noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0.18;
+  const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+  noise.connect(lp); lp.connect(noiseGain); noiseGain.connect(master);
+  noise.start(); noise.stop(audioCtx.currentTime + 1.25);
+}
+
+/* ---------- Utilities ---------- */
+function nowTS(){ return new Date().toLocaleTimeString(); }
+function genIP(){ return `${Math.floor(10+Math.random()*220)}.${Math.floor(1+Math.random()*220)}.${Math.floor(1+Math.random()*220)}.${Math.floor(1+Math.random()*220)}`; }
+function pickDeviceType(){ const r = Math.random(); if(r<0.45) return 'PC'; if(r<0.8) return 'Laptop'; return 'Phone'; }
+function escapeHtml(s){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* ---------- Build network ---------- */
+function buildNetwork(size){
+  nodes = []; links = [];
+  const w = canvas.width, h = canvas.height;
+  const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 80;
+  for(let i=0;i<size;i++){
+    const angle = (i/size) * Math.PI*2;
+    const jitter = (Math.random()-0.5) * 40;
+    const x = cx + Math.cos(angle)*(r + jitter);
+    const y = cy + Math.sin(angle)*(r + jitter);
+    nodes.push({ id:`ID-${2000+i}`, deviceType: pickDeviceType(), x, y, state:'safe', ip: genIP(), scanning:false, peers:[] });
+  }
+  // links
+  for(let i=0;i<size;i++){
+    const degree = 2 + Math.floor(Math.random()*3);
+    for(let k=0;k<degree;k++){
+      const other = (i + 1 + Math.floor(Math.random()*(size-1))) % size;
+      addLink(i, other);
+    }
+  }
+  for(let i=0;i<Math.floor(size/6);i++){
+    const a = Math.floor(Math.random()*size), b = Math.floor(Math.random()*size);
+    if(a!==b) addLink(a,b);
+  }
+  // fill peers
+  nodes.forEach((n, idx) => {
+    n.peers = links.reduce((acc,e) => { if(e[0]===idx) acc.push(e[1]); if(e[1]===idx) acc.push(e[0]); return acc; }, []);
+  });
+  pushLog('SYSTEM', `Network built — ${size} devices, ${links.length} links`);
+  renderNetwork(); updateSummary();
+}
+function addLink(a,b){
+  if(a===b) return;
+  const eexists = links.some(e => (e[0]===a && e[1]===b) || (e[0]===b && e[1]===a));
+  if(!eexists) links.push([a,b]);
+}
+
+/* ---------- Render network: device icons, connecting lines, glow, scanning ring ---------- */
+function renderNetwork(){
+  if(canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight){
+    canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+  }
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // links
+  ctx.lineWidth = 1;
+  links.forEach(([a,b])=>{
+    const A = nodes[a], B = nodes[b];
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+    ctx.strokeStyle = 'rgba(154,209,255,0.06)'; ctx.stroke();
+  });
+
+  // nodes
+  nodes.forEach(n=>{
+    // glow
+    if(n.state === 'infected'){ ctx.shadowColor = 'rgba(255,137,201,0.8)'; ctx.shadowBlur = 18; }
+    else if(n.state === 'sus'){ ctx.shadowColor = 'rgba(251,146,60,0.6)'; ctx.shadowBlur = 10; }
+    else { ctx.shadowColor = 'rgba(154,209,255,0.22)'; ctx.shadowBlur = 6; }
+
+    // circle
+    const r = 18;
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI*2);
+    if(n.state === 'infected') ctx.fillStyle = 'rgba(255,89,150,1)';
+    else if(n.state === 'sus') ctx.fillStyle = 'rgba(251,146,60,0.95)';
+    else ctx.fillStyle = 'rgba(154,209,255,0.95)';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // inner circle and emoji
+    ctx.beginPath(); ctx.arc(n.x, n.y, 8, 0, Math.PI*2); ctx.fillStyle = '#071229'; ctx.fill();
+    ctx.font = '18px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let emoji = '💻'; if(n.deviceType==='Laptop') emoji='🖥️'; if(n.deviceType==='Phone') emoji='📱';
+    ctx.fillStyle = '#ffdff0'; ctx.fillText(emoji, n.x, n.y+1);
+
+    // id label below
+    ctx.font = '11px Inter'; ctx.fillStyle = '#ffdff0'; ctx.fillText(n.id.split('-')[1], n.x, n.y + 30);
+
+    // scanning pulse ring
+    if(n.scanning){
+      const t = (Date.now() - n.lastActionTime) / 600;
+      const alpha = Math.max(0, 1 - t);
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r + 6 + (t*18), 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(255,150,200,${alpha*0.5})`; ctx.lineWidth = 2; ctx.stroke();
+    }
+  });
+}
+
+/* ---------- Logging UI ---------- */
+function pushLog(kind, msg, nodeIdx=null){
+  const time = nowTS();
+  const entry = { time, id: nodeIdx !== null ? nodes[nodeIdx].id : '', ip: nodeIdx !== null ? nodes[nodeIdx].ip : '', type: kind, msg };
+  logLines.unshift(entry);
+  const el = document.createElement('div');
+  el.className = 'term-line';
+  el.innerHTML = `<span class="term-time">[${time}]</span><strong style="color:#ffdff0">${escapeHtml(kind)}</strong> — ${escapeHtml(msg)} ${ nodeIdx !== null ? `<span style="color:#cfe6ff">(${nodes[nodeIdx].id} @ ${nodes[nodeIdx].ip})</span>` : '' }`;
+  terminal.prepend(el);
+  if(logLines.length > 1200){ logLines.pop(); if(terminal.children.length > 1200) terminal.removeChild(terminal.lastChild); }
+}
+
+/* ---------- Infection helpers ---------- */
+function infect(idx, reason){
+  const n = nodes[idx];
+  if(!n || n.state==='infected') return;
+  n.state = 'infected';
+  n.scanning = true;
+  n.lastActionTime = Date.now();
+  pushLog('INFECT', reason, idx);
+  playBeep(880,0.06,'sawtooth',0.06);
+  setTimeout(()=>{ n.scanning = false; renderNetwork(); }, 900 + Math.random()*700);
+  renderNetwork(); updateSummary();
+}
+function markSus(idx, reason){
+  const n = nodes[idx];
+  if(!n || n.state !== 'safe') return;
+  n.state = 'sus';
+  n.scanning = true;
+  n.lastActionTime = Date.now();
+  pushLog('SUS', reason, idx);
+  playScanBlip();
+  setTimeout(()=>{ n.scanning = false; renderNetwork(); }, 700 + Math.random()*500);
+  renderNetwork(); updateSummary();
+}
+
+/* ---------- Threat tick behaviors ---------- */
+function tickWorm(){
+  const infectedIdx = nodes.map((n,i)=> n.state==='infected' ? i : -1).filter(i=>i>=0);
+  infectedIdx.forEach(i=>{
+    const node = nodes[i];
+    node.peers.forEach(p=>{
+      const peer = nodes[p];
+      if(peer.state === 'safe' && Math.random() < 0.68){
+        infect(p, `Worm spread from ${node.id}`);
+        playScanBlip();
+      } else if(peer.state === 'safe' && Math.random() < 0.22){
+        markSus(p, `Worm heuristic flagged (neighbor ${node.id})`);
+      }
+    });
+  });
+}
+function tickTrojan(){
+  nodes.forEach((n, idx)=>{
+    if(n.state === 'infected'){
+      if(!trojanDormancy.has(idx)) trojanDormancy.set(idx, 2 + Math.floor(Math.random()*4));
+      let d = trojanDormancy.get(idx); d--;
+      if(d <= 0){
+        const peers = n.peers;
+        if(peers.length){
+          const t = peers[Math.floor(Math.random()*peers.length)];
+          if(nodes[t].state === 'safe' && Math.random() < 0.36){
+            infect(t, `Trojan activated on ${n.id} and infected ${nodes[t].id}`);
+          } else if(nodes[t].state === 'safe' && Math.random() < 0.36){
+            markSus(t, `Trojan triggered suspicious behavior on ${nodes[t].id}`);
+          }
+        }
+        trojanDormancy.set(idx, 9999);
+      } else {
+        trojanDormancy.set(idx, d);
+      }
+    }
+  });
+}
+function tickVirus(){
+  const attempts = 1 + Math.floor(Math.random()*2);
+  for(let i=0;i<attempts;i++){
+    const a = Math.floor(Math.random()*nodes.length);
+    const peers = nodes[a].peers;
+    if(peers.length === 0) continue;
+    const b = peers[Math.floor(Math.random()*peers.length)];
+    pushLog('VIRUS', `File share event: ${nodes[a].id} ↔ ${nodes[b].id}`, a);
+    if((nodes[a].state==='infected' || nodes[b].state==='infected') && Math.random() < 0.5){
+      const from = nodes[a].state==='infected' ? a : b;
+      const to = from === a ? b : a;
+      if(nodes[to].state === 'safe'){ infect(to, `Virus spread via file from ${nodes[from].id}`); }
+    } else {
+      if(Math.random() < 0.12){
+        markSus(a, 'Heuristic flagged during sharing'); markSus(b, 'Heuristic flagged during sharing');
+      }
+    }
+  }
+}
+
+/* ---------- Simulation control ---------- */
+function startSimulation(){
+  if(running) return;
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  running = true; paused = false; startTime = Date.now();
+  if(nodes.filter(n=>n.state==='infected').length === 0) seedRandom();
+  pushLog('SYSTEM', `Simulation started — ${threatSelect.value.toUpperCase()}`);
+  startBtn.disabled = true; pauseBtn.disabled = false; resumeBtn.disabled = true; seedBtn.disabled = true;
+  runTicks();
+}
+function pauseSimulation(){
+  if(!running || paused) return;
+  paused = true; clearInterval(tickHandle); elapsed += Date.now() - startTime;
+  pushLog('SYSTEM', 'Simulation paused');
+  pauseBtn.disabled = true; resumeBtn.disabled = false;
+}
+function resumeSimulation(){
+  if(!running || !paused) return;
+  paused = false; startTime = Date.now();
+  pushLog('SYSTEM', 'Simulation resumed');
+  resumeBtn.disabled = true; pauseBtn.disabled = false;
+  runTicks();
+}
+function resetSimulation(){
+  clearInterval(tickHandle);
+  running = false; paused = false; trojanDormancy = new Map();
+  nodes.forEach(n => { n.state='safe'; n.scanning=false; });
+  logLines = []; terminal.innerHTML = '';
+  pushLog('SYSTEM', 'Simulation reset');
+  startBtn.disabled = false; pauseBtn.disabled = true; resumeBtn.disabled = true; seedBtn.disabled = false;
+  renderNetwork(); updateSummary();
+}
+function seedRandom(){
+  if(nodes.length === 0) return;
+  const idx = Math.floor(Math.random()*nodes.length);
+  infect(idx, 'Seeded initial infection (manual seed)');
+}
+
+/* tick scheduling */
+function runTicks(){
+  const speed = parseInt(speedRange.value), intervalMs = Math.max(160, 1000 - (speed * 80));
+  tickHandle = setInterval(()=> {
+    if(paused) return;
+    const type = threatSelect.value;
+    if(type === 'worm') tickWorm();
+    else if(type === 'trojan') tickTrojan();
+    else if(type === 'virus') tickVirus();
+    renderNetwork(); updateSummary();
+    // if no more safe nodes left or a threshold reached, finish run gracefully
+    const safeCount = nodes.filter(n=>n.state==='safe').length;
+    if(safeCount === 0){
+      // end simulation with dramatic bip
+      endSimulation();
+    }
+  }, intervalMs);
+}
+
+/* end simulation function — plays high bip and logs completion */
+function endSimulation(){
+  if(!running) return;
+  pushLog('SYSTEM', 'Simulation run complete — no safe devices remain or threshold reached');
+  playDramaticHighBip();
+  running = false;
+  clearInterval(tickHandle);
+  startBtn.disabled = false; pauseBtn.disabled = true; resumeBtn.disabled = true; seedBtn.disabled = false;
+}
+
+/* ---------- UI events ---------- */
+sizeRange.addEventListener('input', ()=> { sizeVal.textContent = sizeRange.value; buildNetwork(parseInt(sizeRange.value)); });
+speedRange.addEventListener('input', ()=> { speedVal.textContent = speedRange.value; });
+startBtn.addEventListener('click', ()=> startSimulation());
+pauseBtn.addEventListener('click', ()=> pauseSimulation());
+resumeBtn.addEventListener('click', ()=> resumeSimulation());
+resetBtn.addEventListener('click', ()=> resetSimulation());
+seedBtn.addEventListener('click', ()=> seedRandom());
+
+// bhaam intro button
+const bhaamBtn = document.getElementById('bhaamBtn');
+if(bhaamBtn) bhaamBtn.addEventListener('click', ()=> { if(audioCtx.state === 'suspended') audioCtx.resume(); playBhaam(); });
+
+exportLogBtn.addEventListener('click', ()=>{
+  if(logLines.length === 0){ pushLog('SYSTEM', 'No logs to export'); return; }
+  const txt = logLines.map(l => `[${l.time}] ${l.type} — ${l.msg} ${l.id ? `(${l.id} @ ${l.ip})` : ''}`).join('\n');
+  const blob = new Blob([txt], {type:'text/plain'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `threatshield-log-${new Date().toISOString().slice(0,19)}.txt`; a.click(); URL.revokeObjectURL(url);
+  pushLog('SYSTEM', 'Exported log file');
+});
+
+downloadPNGBtn.addEventListener('click', ()=>{
+  // download canvas snapshot
+  const dataUrl = canvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href = dataUrl; a.download = `network-snapshot-${new Date().toISOString().slice(0,19)}.png`; a.click();
+  pushLog('SYSTEM', 'Downloaded canvas screenshot');
+});
+
+/* click nodes to open modal with details and actions */
+canvas.addEventListener('click', (e)=>{
+  const rect = canvas.getBoundingClientRect(); const mx = e.clientX - rect.left; const my = e.clientY - rect.top;
+  let nearest = -1, best = 9999;
+  nodes.forEach((n, idx) => {
+    const dx = n.x - mx, dy = n.y - my, d = Math.sqrt(dx*dx + dy*dy);
+    if(d < best && d < 30){ best = d; nearest = idx; }
+  });
+  if(nearest >= 0) openDeviceModal(nearest);
+});
+
+/* device modal */
+function openDeviceModal(idx){
+  const modal = document.getElementById('deviceModal'); const title = document.getElementById('modalTitle'); const body = document.getElementById('modalBody');
+  const n = nodes[idx];
+  title.textContent = `${n.deviceType} — ${n.id}`;
+  body.innerHTML = `ID: ${n.id}\nIP: ${n.ip}\nType: ${n.deviceType}\nState: ${n.state}\nPeers: ${n.peers.length}\n\nActions:\n`;
+  const seedBtnEl = document.createElement('button'); seedBtnEl.textContent = 'Seed'; seedBtnEl.style.marginTop='10px'; seedBtnEl.onclick = ()=>{ infect(idx,'Seeded via device panel'); closeDeviceModal(); };
+  const restoreBtnEl = document.createElement('button'); restoreBtnEl.textContent = 'Restore'; restoreBtnEl.style.marginLeft='8px'; restoreBtnEl.style.marginTop='10px'; restoreBtnEl.onclick = ()=>{ nodes[idx].state='safe'; renderNetwork(); updateSummary(); pushLog('ACTION', `Restored ${n.id}`, idx); closeDeviceModal(); };
+  body.appendChild(seedBtnEl); body.appendChild(restoreBtnEl);
+  modal.style.display = 'flex';
+}
+function closeDeviceModal(){ document.getElementById('deviceModal').style.display = 'none'; }
+
+/* ---------- Summary update ---------- */
+function updateSummary(){
+  totalDevicesEl.textContent = nodes.length;
+  infectedCountEl.textContent = nodes.filter(n=>n.state==='infected').length;
+  susCountEl.textContent = nodes.filter(n=>n.state==='sus').length;
+  const t = running ? Math.floor((Date.now() - startTime + elapsed)/1000) : Math.floor(elapsed/1000);
+  elapsedEl.textContent = `${t}s`;
+}
+
+/* ---------- Initialization ---------- */
+function init(){
+  buildNetwork(parseInt(sizeRange.value));
+  pushLog('SYSTEM', 'Threat Shield (Navy & Pink) ready. Configure and press Start.');
+  // gentle continuous rendering
+  setInterval(()=> { renderNetwork(); updateSummary(); }, 700);
+}
+</script>
+</body>
+</html>

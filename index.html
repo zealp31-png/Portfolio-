@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeal Purohit | Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans transition-colors duration-300">
+
+    <nav
+        class="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="font-bold text-xl tracking-tight text-indigo-600 dark:text-indigo-400">
+                    ZP.dev
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#experience" class="nav-link">Experience</a>
+                    <a href="#skills" class="nav-link">Skills</a>
+                    <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+                <div class="md:hidden flex items-center gap-4">
+                    <button id="theme-toggle-mobile" class="theme-btn" aria-label="Toggle Theme">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:block text-amber-400"></i>
+                    </button>
+                    <button id="menu-btn" class="p-2 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800 transition"
+                        aria-label="Toggle Menu">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu"
+            class="hidden md:hidden px-4 pt-2 pb-4 space-y-2 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <a href="#home" class="block py-2 rounded px-3 hover:bg-slate-100 dark:hover:bg-slate-800">Home</a>
+            <a href="#about" class="block py-2 rounded px-3 hover:bg-slate-100 dark:hover:bg-slate-800">About</a>
+            <a href="#experience"
+                class="block py-2 rounded px-3 hover:bg-slate-100 dark:hover:bg-slate-800">Experience</a>
+            <a href="#skills" class="block py-2 rounded px-3 hover:bg-slate-100 dark:hover:bg-slate-800">Skills</a>
+        </div>
+    </nav>
+
+    <section id="home" class="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
+        <div class="text-center max-w-3xl">
+            <span class="badge-status">Open to Remote Opportunities</span>
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mt-6 mb-4">
+                Hi, I'm <span class="gradient-text">Zeal Purohit</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-slate-600 dark:text-slate-400 mb-8 max-w-2xl mx-auto">
+                An agile IT professional specializing in Frontend Development, UI/UX Design, and strategic Data
+                Analytics solutions.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#experience" class="btn-primary">View My Work</a>
+                <a href="mailto:zeal.p31@gmail.com" class="btn-secondary">
+                    <i class="fa-solid fa-envelope"></i> Contact Me
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about"
+        class="py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 dark:border-slate-800">
+        <h2 class="section-title"><span class="text-indigo-500">01.</span> About Me</h2>
+        <div class="flex flex-col md:flex-row gap-10 items-center justify-between">
+            <div class="flex-1 space-y-6 text-slate-600 dark:text-slate-400 text-lg">
+                <p>
+                    Hi, I'm Zeal Purohit — a passionate frontend developer and UI/UX enthusiast. I love building beautiful, user-friendly web experiences and solving real-world problems with clean, modern code.
+                </p>
+                <div class="flex flex-wrap gap-4 mt-6">
+                    <a href="Zeal_Purohit_Modern_Resume.pdf" download class="btn-primary">
+                        <i class="fa-solid fa-download"></i> Click here to download my Resume
+                    </a>
+                </div>
+                <div class="mt-8">
+                    <h3 class="font-semibold text-indigo-500 mb-2">Contact</h3>
+                    <div class="flex flex-col gap-2 text-base">
+                        <a href="https://www.linkedin.com/in/zeal-purohit" target="_blank" rel="noopener" class="hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-2">
+                            <i class="fa-brands fa-linkedin"></i> LinkedIn
+                        </a>
+                        <a href="mailto:zeal.p31@mail" class="hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-2">
+                            <i class="fa-solid fa-envelope"></i> zeal.p31@mail
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-center items-start">
+                <div class="profile-card-wrapper">
+                    <div class="profile-card-bg"></div>
+                    <div class="profile-card-avatar">
+                        <i class="fa-solid fa-user-astronaut text-6xl text-indigo-500/50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience"
+        class="py-20 bg-slate-100/50 dark:bg-slate-900/20 border-t border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="section-title"><span class="text-indigo-500">02.</span> Work Experience</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 py-4">
+                <!-- Card 1: Lush Living (Clickable) -->
+                <a href="#" class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 h-fit transition hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 group" style="text-decoration: none;">
+                    <h3 class="text-xl font-bold mb-1 group-hover:text-indigo-600">Lush Living Web Application</h3>
+                    <p class="text-sm text-indigo-500 font-medium mb-4">Featured Delivery</p>
+                    <p class="text-xs text-slate-400 font-mono mb-4">Modern, agile web application workflows</p>
+                    <ul class="space-y-2 text-slate-600 dark:text-slate-400 text-sm list-disc pl-4">
+                        <li>Modular components and functional UI structures</li>
+                        <li>Strong frontend development practices</li>
+                        <li>High quality assurance test metrics</li>
+                        <li>Excellent problem-solving and teamwork</li>
+                    </ul>
+                </a>
+
+                <!-- Card 2: Antivirus Simulator (Clickable) -->
+                <a href="malwer.html" class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 h-fit transition hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 group" style="text-decoration: none;" target="_blank" rel="noopener">
+                    <h3 class="text-xl font-bold mb-1 group-hover:text-indigo-600">Antivirus Simulator</h3>
+                    <p class="text-sm text-indigo-500 font-medium mb-4">Project</p>
+                    <p class="text-xs text-slate-400 font-mono mb-4">Simulated malware detection & removal</p>
+                    <ul class="space-y-2 text-slate-600 dark:text-slate-400 text-sm list-disc pl-4">
+                        <li>Interactive threat scanning UI</li>
+                        <li>Realistic simulation of antivirus actions</li>
+                        <li>Educational and demonstrative tool</li>
+                    </ul>
+                </a>
+
+                <!-- Card 3: AI Chat (Clickable) -->
+                <a href="ai chat.html" class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 h-fit transition hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 group" style="text-decoration: none;" target="_blank" rel="noopener">
+                    <h3 class="text-xl font-bold mb-1 group-hover:text-indigo-600">AI Chat</h3>
+                    <p class="text-sm text-indigo-500 font-medium mb-4">Project</p>
+                    <p class="text-xs text-slate-400 font-mono mb-4">Conversational AI experience</p>
+                    <ul class="space-y-2 text-slate-600 dark:text-slate-400 text-sm list-disc pl-4">
+                        <li>Natural language chat interface</li>
+                        <li>Context-aware responses</li>
+                        <li>Modern UI/UX for messaging</li>
+                    </ul>
+                </a>
+
+                <!-- Card 4: Encryption Works (Clickable) -->
+                <a href="#" class="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 h-fit transition hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 group" style="text-decoration: none;">
+                    <h3 class="text-xl font-bold mb-1 group-hover:text-indigo-600">Encryption Works</h3>
+                    <p class="text-sm text-indigo-500 font-medium mb-4">Project</p>
+                    <p class="text-xs text-slate-400 font-mono mb-4">Data encryption & decryption tools</p>
+                    <ul class="space-y-2 text-slate-600 dark:text-slate-400 text-sm list-disc pl-4">
+                        <li>Secure text/file encryption</li>
+                        <li>User-friendly cryptography UI</li>
+                        <li>Demonstrates security best practices</li>
+                    </ul>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills"
+        class="py-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 dark:border-slate-800">
+        <h2 class="section-title"><span class="text-indigo-500">03.</span> Skills & Proficiencies</h2>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="skill-card">
+                <div class="flex justify-between font-medium mb-2">
+                    <span>Frontend Development</span>
+                    <span class="text-indigo-500 text-sm">Intermediate</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[70%]"></div>
+                </div>
+            </div>
+
+            <div class="skill-card">
+                <div class="flex justify-between font-medium mb-2">
+                    <span>UI/UX Design</span>
+                    <span class="text-indigo-500 text-sm">Intermediate</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[75%]"></div>
+                </div>
+            </div>
+
+            <div class="skill-card">
+                <div class="flex justify-between font-medium mb-2">
+                    <span>Database Management</span>
+                    <span class="text-indigo-500 text-sm">Intermediate</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[65%]"></div>
+                </div>
+            </div>
+
+            <div class="skill-card">
+                <div class="flex justify-between font-medium mb-2">
+                    <span>Data Analysis</span>
+                    <span class="text-indigo-500 text-sm">Skillful</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[80%]"></div>
+                </div>
+            </div>
+
+            <div class="skill-card">
+                <div class="flex justify-between font-medium mb-2">
+                    <span>Critical Thinking & Adaptability</span>
+                    <span class="text-indigo-500 text-sm">Experienced</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[90%]"></div>
+                </div>
+            </div>
+
+            <div class="skill-card">
+                <div class="flex justify-between font-medium mb-2">
+                    <span>.NET Framework & C#</span>
+                    <span class="text-indigo-500 text-sm">Core Basics</span>
+                </div>
+                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[50%]"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-8 text-center text-sm text-slate-500">
+        <p>© 2026 Zeal Purohit. Built with HTML, CSS, and JS.</p>
+        <p class="text-xs mt-1 text-slate-400">Bhavnagar, India • zeal.p31@gmail.com</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
